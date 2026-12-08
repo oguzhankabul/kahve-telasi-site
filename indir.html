@@ -11,8 +11,13 @@
   var PLAY = "https://play.google.com/store/apps/details?id=com.kahvetelasi.app";
   var ua = navigator.userAgent || "";
   var ipadOS = /Macintosh/.test(ua) && navigator.maxTouchPoints > 1;
-  if (/iPhone|iPad|iPod/.test(ua) || ipadOS) location.replace(IOS);
-  else if (/Android/.test(ua)) location.replace(PLAY);
+  var target = (/iPhone|iPad|iPod/.test(ua) || ipadOS) ? IOS : (/Android/.test(ua) ? PLAY : null);
+  if (target) {
+    // Telefonda secim gosterilmez: yalniz "aciliyor" yazisi, magaza acilmazsa birkac saniye sonra baglanti.
+    document.documentElement.className = "phone";
+    window.KT_TARGET = target;
+    location.replace(target);
+  }
 })();
 </script>
 <style>body{margin:0;background:#fffbf3;color:#2a1e16;font:17px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Hiragino Sans","Apple SD Gothic Neo","PingFang SC",sans-serif}
@@ -21,10 +26,11 @@ main{max-width:520px;margin:0 auto;padding:48px 20px 64px;text-align:center}h1{f
 .stores a{display:inline-block;min-width:170px;padding:14px 22px;border-radius:12px;background:#2a1e16;color:#fffbf3;font-weight:600;text-decoration:none}
 .stores a:focus-visible,.stores a:hover{background:#1f5a50}
 .qr{display:inline-block;padding:10px;background:#fff;border-radius:12px;border:1px solid #e7dccb}.qr svg{display:block;width:180px;height:180px}
-.hint{color:#6b5a4c;font-size:15px;margin:10px 0 0}nav{margin-top:36px;font-size:15px}nav a{color:#1f5a50;margin:0 8px}
+.hint{color:#6b5a4c;font-size:15px;margin:10px 0 0}.going,.phone .stores,.phone .qr,.phone #hint{display:none}.phone .going{display:block}.going a{color:#1f5a50}nav{margin-top:36px;font-size:15px}nav a{color:#1f5a50;margin:0 8px}
 @media (prefers-color-scheme:dark){body{background:#2a211b;color:#f3e9da}.sub,.hint{color:#c9b9a6}.stores a{background:#f3e9da;color:#2a211b}.stores a:hover,.stores a:focus-visible{background:#8fd0c2}nav a{color:#8fd0c2}.qr{border-color:#4a3b30}}</style></head><body><main>
 <h1 id="name">Lumoka</h1>
 <p class="sub" id="sub">Choose your store</p>
+<p class="going" id="going">Opening the store… <a id="golink" href="#">Open</a></p>
 <div class="stores">
 <a href="https://apps.apple.com/app/id6836541543">App Store</a>
 <a href="https://play.google.com/store/apps/details?id=com.kahvetelasi.app">Google Play</a>
@@ -36,17 +42,17 @@ main{max-width:520px;margin:0 auto;padding:48px 20px 64px;text-align:center}h1{f
 <script>
 (function () {
   var T = {
-    tr: ["Kahve Telaşı", "Mağazanı seç", "Telefonunun kamerasıyla okut", "Destek", "Gizlilik"],
-    en: ["Lumoka", "Choose your store", "Scan with your phone's camera", "Support", "Privacy"],
-    de: ["Lumoka", "Wähle deinen Store", "Mit der Handykamera scannen", "Support", "Datenschutz"],
-    fr: ["Lumoka", "Choisis ta boutique", "Scanne avec l'appareil photo de ton téléphone", "Assistance", "Confidentialité"],
-    es: ["Lumoka", "Elige tu tienda", "Escanéalo con la cámara del móvil", "Soporte", "Privacidad"],
-    it: ["Lumoka", "Scegli il tuo store", "Inquadra con la fotocamera del telefono", "Assistenza", "Privacy"],
-    pt: ["Lumoka", "Escolha sua loja", "Escaneie com a câmera do celular", "Suporte", "Privacidade"],
-    ru: ["Lumoka", "Выберите магазин", "Отсканируйте камерой телефона", "Поддержка", "Конфиденциальность"],
-    ja: ["Lumoka", "ストアを選んでください", "スマートフォンのカメラで読み取ってください", "サポート", "プライバシー"],
-    ko: ["Lumoka", "스토어를 선택하세요", "휴대폰 카메라로 스캔하세요", "지원", "개인정보"],
-    zh: ["Lumoka", "选择你的应用商店", "用手机相机扫描", "支持", "隐私"]
+    tr: ["Kahve Telaşı", "Mağazanı seç", "Telefonunun kamerasıyla okut", "Destek", "Gizlilik", "Mağaza açılıyor…", "Açılmadıysa dokun"],
+    en: ["Lumoka", "Choose your store", "Scan with your phone's camera", "Support", "Privacy", "Opening the store…", "Tap here if it didn't open"],
+    de: ["Lumoka", "Wähle deinen Store", "Mit der Handykamera scannen", "Support", "Datenschutz", "Store wird geöffnet …", "Hier tippen, falls nichts passiert"],
+    fr: ["Lumoka", "Choisis ta boutique", "Scanne avec l'appareil photo de ton téléphone", "Assistance", "Confidentialité", "Ouverture de la boutique…", "Touche ici si rien ne s'ouvre"],
+    es: ["Lumoka", "Elige tu tienda", "Escanéalo con la cámara del móvil", "Soporte", "Privacidad", "Abriendo la tienda…", "Toca aquí si no se abre"],
+    it: ["Lumoka", "Scegli il tuo store", "Inquadra con la fotocamera del telefono", "Assistenza", "Privacy", "Apertura dello store…", "Tocca qui se non si apre"],
+    pt: ["Lumoka", "Escolha sua loja", "Escaneie com a câmera do celular", "Suporte", "Privacidade", "Abrindo a loja…", "Toque aqui se não abrir"],
+    ru: ["Lumoka", "Выберите магазин", "Отсканируйте камерой телефона", "Поддержка", "Конфиденциальность", "Открываем магазин…", "Нажмите, если не открылся"],
+    ja: ["Lumoka", "ストアを選んでください", "スマートフォンのカメラで読み取ってください", "サポート", "プライバシー", "ストアを開いています…", "開かない場合はタップ"],
+    ko: ["Lumoka", "스토어를 선택하세요", "휴대폰 카메라로 스캔하세요", "지원", "개인정보", "스토어를 여는 중…", "열리지 않으면 탭하세요"],
+    zh: ["Lumoka", "选择你的应用商店", "用手机相机扫描", "支持", "隐私", "正在打开应用商店…", "未打开请点这里"]
   };
   var lang = ((navigator.languages && navigator.languages[0]) || navigator.language || "en").toLowerCase().slice(0, 2);
   var t = T[lang] || T.en;
@@ -56,6 +62,9 @@ main{max-width:520px;margin:0 auto;padding:48px 20px 64px;text-align:center}h1{f
   document.getElementById("sub").textContent = t[1];
   document.getElementById("hint").textContent = t[2];
   var s = document.getElementById("support"); s.textContent = t[3]; s.href = "./#" + anchor;
+  var g = document.getElementById("going"), gl = document.getElementById("golink");
+  g.firstChild.nodeValue = t[5] + " "; gl.textContent = t[6];
+  if (window.KT_TARGET) gl.href = window.KT_TARGET;
   var p = document.getElementById("privacy"); p.textContent = t[4]; p.href = "privacy.html#" + anchor;
 })();
 </script>
